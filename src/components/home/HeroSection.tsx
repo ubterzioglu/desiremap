@@ -287,7 +287,7 @@ export function HeroSection({ translations, stats, locale }: HeroProps): ReactEl
                 {translations.titleLine1Start}
                 <span className="text-[#ffb1c6] italic">{translations.titleLine1Accent}</span>
                 {translations.titleLine1End}
-              </span>
+              </span>{' '}
               <span className="block">
                 {translations.titleLine2Start}
                 <span className="text-[#e9c349]">{translations.titleLine2Accent}</span>

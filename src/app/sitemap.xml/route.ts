@@ -1,6 +1,7 @@
 import { getAllBlogPostSlugs, getBlogPostBySlug } from '@/data/blog-posts'
+import { publicApi } from '@/lib/api'
 import { backendApi } from '@/lib/backend-client'
-import { getCityPath, getLocalizedPath, getVenuePath } from '@/lib/navigation'
+import { getCategoryPath, getCityPath, getLocalizedPath, getVenuePath } from '@/lib/navigation'
 import type { PublicCity } from '@/types'
 
 const siteUrl = 'https://desiremap.de'
@@ -64,6 +65,15 @@ async function fetchPublicCities() {
   }
 }
 
+async function fetchServiceTypeSlugs(): Promise<string[]> {
+  try {
+    const { items } = await publicApi.getServiceTypes()
+    return items.map((type) => type.slug).filter((slug): slug is string => Boolean(slug))
+  } catch {
+    return []
+  }
+}
+
 async function fetchPublicEstablishmentSlugs(): Promise<string[]> {
   const pageSize = 100
   const slugs: string[] = []
@@ -105,9 +115,10 @@ async function fetchPublicEstablishmentSlugs(): Promise<string[]> {
 
 export async function getSitemapEntries() {
   const now = new Date()
-  const [cities, establishmentSlugs] = await Promise.all([
+  const [cities, establishmentSlugs, serviceTypeSlugs] = await Promise.all([
     fetchPublicCities(),
     fetchPublicEstablishmentSlugs(),
+    fetchServiceTypeSlugs(),
   ])
 
   const staticEntries = [
@@ -121,6 +132,13 @@ export async function getSitemapEntries() {
     lastModified: now,
     changeFrequency: 'daily',
     priority: 0.8,
+  }))
+
+  const categoryEntries = serviceTypeSlugs.flatMap((slug) => localizedEntries({
+    path: getCategoryPath(defaultLocale, slug),
+    lastModified: now,
+    changeFrequency: 'weekly',
+    priority: 0.7,
   }))
 
   const venueEntries = establishmentSlugs.flatMap((slug) => localizedEntries({
@@ -143,6 +161,7 @@ export async function getSitemapEntries() {
   return [
     ...staticEntries,
     ...cityEntries,
+    ...categoryEntries,
     ...venueEntries,
     ...blogEntries,
   ]

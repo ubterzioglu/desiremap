@@ -124,8 +124,9 @@ function buildHomeProductGroup(ctx: HomeContext): JsonLdNode {
     variesBy: ['https://schema.org/category'],
     brand: { '@type': 'Brand', name: SITE_NAME },
     url: ctx.base,
-    aggregateRating: { '@id': `${ctx.base}#rating` },
-    review: [{ '@id': `${ctx.base}#review` }],
+    // aggregateRating + review live ONLY on the Product (the rich-result anchor). Repeating them
+    // here made Google resolve two aggregate ratings on the Product via isVariantOf → critical
+    // "multiple aggregate ratings" error. The group keeps just its identity + variant link.
     hasVariant: { '@id': `${ctx.base}#product` },
   }
 }
@@ -166,7 +167,8 @@ function buildHomeReview(ctx: HomeContext): JsonLdNode {
   return {
     '@type': 'Review',
     '@id': `${ctx.base}#review`,
-    itemReviewed: { '@id': `${ctx.base}#product` },
+    // No itemReviewed: this Review is nested under the Product via Product.review, so the reviewed
+    // item is implicit. Google rejects itemReviewed on a nested review ("remove itemReviewed").
     author: { '@id': `${ctx.base}#person` },
     reviewRating: {
       '@type': 'Rating',

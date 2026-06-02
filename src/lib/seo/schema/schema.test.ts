@@ -151,9 +151,13 @@ describe('venue graph (full data)', () => {
     expect(rating?.reviewCount).toBe(37)
   })
 
-  test('ProductGroup references the rating and the ItemPage carries dates', () => {
+  test('the rating lives on the Product (never duplicated onto the ProductGroup) and the ItemPage carries dates', () => {
+    const product = graph['@graph'].find((n) => n['@type'] === 'Product')
+    expect(product?.aggregateRating).toBeDefined()
+    // Regression guard: a rating on both Product and its variant ProductGroup makes Google resolve
+    // two aggregate ratings on the Product via isVariantOf → critical "multiple aggregate ratings".
     const group = graph['@graph'].find((n) => n['@type'] === 'ProductGroup')
-    expect(group?.aggregateRating).toBeDefined()
+    expect(group?.aggregateRating).toBeUndefined()
     const page = graph['@graph'].find(
       (n) => Array.isArray(n['@type']) && (n['@type'] as string[]).includes('ItemPage'),
     )
@@ -294,9 +298,21 @@ describe('home graph', () => {
     }
     expect(graph['@graph'].filter((n) => n['@type'] === 'ItemList').length).toBe(2)
 
+    // aggregateRating + review belong ONLY to the Product (the rich-result anchor). Duplicating
+    // them onto the variant ProductGroup made Google report multiple aggregate ratings — regression
+    // guard: the group must carry neither.
+    const product = graph['@graph'].find((n) => n['@type'] === 'Product')
+    expect(product?.aggregateRating).toEqual({ '@id': 'https://desiremap.de#rating' })
+    expect(product?.review).toEqual([{ '@id': 'https://desiremap.de#review' }])
     const group = graph['@graph'].find((n) => n['@type'] === 'ProductGroup')
-    expect(group?.aggregateRating).toEqual({ '@id': 'https://desiremap.de#rating' })
-    expect(group?.review).toEqual([{ '@id': 'https://desiremap.de#review' }])
+    expect(group?.aggregateRating).toBeUndefined()
+    expect(group?.review).toBeUndefined()
+  })
+
+  test('the nested Review omits itemReviewed (Google rejects it on a nested review)', () => {
+    const review = graph['@graph'].find((n) => n['@type'] === 'Review')
+    expect(review?.itemReviewed).toBeUndefined()
+    expect(review?.reviewRating).toBeDefined()
   })
 
   test('WebPage carries datePublished/dateModified', () => {

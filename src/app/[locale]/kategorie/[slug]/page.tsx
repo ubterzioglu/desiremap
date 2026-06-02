@@ -31,8 +31,8 @@ export async function generateMetadata({
   const category = await getCategory(slug)
   const categoryName = category?.name ?? slug
 
-  const title = `${categoryName} in Deutschland — desiremap.de`
-  const description = `Alle ${categoryName} in Deutschland auf desiremap.de entdecken. Verified listings, Bewertungen und Details.`
+  const title = `${categoryName} in Deutschland | DesireMap`
+  const description = `Alle ${categoryName} in Deutschland auf DesireMap entdecken — verifizierte Adressen mit Preisen, Bewertungen und Öffnungszeiten vergleichen.`
   const canonicalPath =
     locale === 'de' ? `/kategorie/${slug}` : `/${locale}/kategorie/${slug}`
   const canonicalUrl = `${SITE_URL}${canonicalPath}`
@@ -47,6 +47,7 @@ export async function generateMetadata({
         en: `${SITE_URL}/en/kategorie/${slug}`,
         tr: `${SITE_URL}/tr/kategorie/${slug}`,
         ar: `${SITE_URL}/ar/kategorie/${slug}`,
+        'x-default': `${SITE_URL}/kategorie/${slug}`,
       },
     },
     openGraph: {

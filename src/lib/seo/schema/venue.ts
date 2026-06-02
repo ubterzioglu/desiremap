@@ -228,7 +228,9 @@ function buildProductGroup(e: PublicEstablishment, ctx: VenueContext): JsonLdNod
     variesBy: ['https://schema.org/serviceType'],
     brand: { '@type': 'Brand', name: e.name },
     url: ctx.venueUrl,
-    aggregateRating: { '@id': ctx.ratingId },
+    // No aggregateRating here: the rating lives on the Product (the rich-result anchor). Repeating
+    // it on the variant group made Google resolve two aggregate ratings on the Product via
+    // isVariantOf → critical "multiple aggregate ratings" error.
     hasVariant: { '@id': ctx.productId },
   }
 }
