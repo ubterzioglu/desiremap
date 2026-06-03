@@ -11,7 +11,10 @@
     "advertise": "Reklam Ver",
     "login": "Giriş",
     "register": "İşletme Ekle",
-    "myAccount": "Hesabım"
+    "myAccount": "Hesabım",
+    "welcome": "Hoş geldin, {name}",
+    "profile": "Profil",
+    "logout": "Çıkış"
   },
   "hero": {
     "eyebrow": "Almanya'nın en büyük rehberi",

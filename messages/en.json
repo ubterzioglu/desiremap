@@ -11,7 +11,10 @@
     "advertise": "Advertise",
     "login": "Login",
     "register": "List Business",
-    "myAccount": "My Account"
+    "myAccount": "My Account",
+    "welcome": "Welcome, {name}",
+    "profile": "Profile",
+    "logout": "Logout"
   },
   "hero": {
     "eyebrow": "Germany's largest directory",

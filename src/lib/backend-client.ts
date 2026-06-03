@@ -17,6 +17,12 @@ export type MemberAuthSessionResponse = {
   memberPublicId: string
 }
 
+export type MemberProfileResponse = {
+  memberPublicId: string
+  name: string
+  email: string | null
+}
+
 export class BackendApiError extends Error {
   errorCode: string | null
   statusCode: number
@@ -296,5 +302,26 @@ export const memberAuthApi = {
       body: payload,
       credentials: 'include',
       method: 'POST',
+    }),
+
+  refresh: () =>
+    backendFetch<MemberAuthSessionResponse>('/member-auth/refresh', {
+      baseUrl: MEMBER_AUTH_API_BASE_URL,
+      credentials: 'include',
+      method: 'POST',
+    }),
+
+  logout: () =>
+    backendFetch<void>('/member-auth/logout', {
+      baseUrl: MEMBER_AUTH_API_BASE_URL,
+      credentials: 'include',
+      method: 'POST',
+    }),
+
+  getProfile: (token: string) =>
+    backendFetch<MemberProfileResponse>('/member-dashboard/profile', {
+      baseUrl: MEMBER_AUTH_API_BASE_URL,
+      credentials: 'include',
+      token,
     }),
 }

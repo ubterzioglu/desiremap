@@ -11,7 +11,10 @@
     "advertise": "Werben",
     "login": "Anmelden",
     "register": "Eintragen",
-    "myAccount": "Mein Konto"
+    "myAccount": "Mein Konto",
+    "welcome": "Willkommen, {name}",
+    "profile": "Profil",
+    "logout": "Abmelden"
   },
   "hero": {
     "eyebrow": "FKK · Laufhaus · Bordell · Studio — 847+ Adressen",

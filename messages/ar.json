@@ -11,7 +11,10 @@
     "advertise": "الإعلان",
     "login": "تسجيل الدخول",
     "register": "إضافة عمل",
-    "myAccount": "حسابي"
+    "myAccount": "حسابي",
+    "welcome": "مرحبًا، {name}",
+    "profile": "الملف الشخصي",
+    "logout": "تسجيل الخروج"
   },
   "hero": {
     "eyebrow": "أكبر دليل في ألمانيا",

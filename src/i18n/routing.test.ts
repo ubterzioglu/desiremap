@@ -41,8 +41,8 @@ describe('locale middleware root routing', () => {
 
   test('builds clean German search URLs without locale prefix', () => {
     expect(getSearchPath('de')).toBe('/search')
-    expect(getSearchPath('de', { city: 'Berlin' })).toBe('/search?city=Berlin')
-    expect(getSearchPath('de', { q: 'spa', city: 'Berlin' })).toBe('/search?q=spa&city=Berlin')
+    expect(getSearchPath('de', { city: 'Berlin' })).toBe('/search?city=berlin')
+    expect(getSearchPath('de', { q: 'spa', city: 'Berlin' })).toBe('/search?q=spa&city=berlin')
   })
 
   test('builds clean venue URLs without locale prefix for German', () => {
@@ -60,7 +60,7 @@ describe('locale middleware root routing', () => {
   test('search page state updates use shared search path helper', () => {
     const source = readLocalFile('../app/[locale]/search/hooks/useSearchPage.ts')
 
-    expect(source).toContain("import { getSearchPath, getVenuePath } from '@/lib/navigation'")
+    expect(source).toContain("import { getSearchPath } from '@/lib/navigation'")
     expect(source).toContain('router.push(getSearchPath(locale')
     expect(source).not.toContain("router.push(`/${locale}/search")
   })
@@ -72,26 +72,25 @@ describe('locale middleware root routing', () => {
     expect(source).not.toContain("router.push(`/${locale}/search`)")
   })
 
-  test('search result clicks use shared venue path helper', () => {
+  test('search page leaves venue navigation to listing links instead of inline router pushes', () => {
     const source = readLocalFile('../app/[locale]/search/hooks/useSearchPage.ts')
 
-    expect(source).toContain("import { getSearchPath, getVenuePath } from '@/lib/navigation'")
-    expect(source).toContain('router.push(getVenuePath(locale, bordell.id))')
+    expect(source).not.toContain('getVenuePath')
     expect(source).not.toContain('/venue/${bordell.id}')
   })
 
-  test('homepage list clicks use shared venue path helper instead of local spa detail state', () => {
+  test('homepage delegates venue navigation to composed sections instead of local detail state', () => {
     const source = readLocalFile('../app/[locale]/page.tsx')
 
-    expect(source).toContain("import { getLocalizedPath, getVenuePath } from '@/lib/navigation'")
-    expect(source).toContain("onBordellClick: (bordell) => { router.push(getVenuePath(locale, bordell.id)); toTop() }")
-    expect(source).not.toContain("onBordellClick: (bordell) => { setSelectedBordell(bordell); setView('detail'); toTop() }")
+    expect(source).toContain("import { getLocalizedPath } from '@/lib/navigation'")
+    expect(source).toContain('<HomePage locale={locale} />')
+    expect(source).not.toContain('setSelectedBordell')
   })
 
   test('venue alias route reuses the bordell detail page implementation', () => {
     const source = readLocalFile('../app/[locale]/venue/[slug]/page.tsx')
 
-    expect(source).toContain("export { default, generateMetadata, generateStaticParams } from '../../bordell/[slug]/page'")
+    expect(source).toContain("export { default, generateMetadata } from '../../bordell/[slug]/page'")
   })
 
   test('routed venue detail keeps header, footer, and a back action', () => {

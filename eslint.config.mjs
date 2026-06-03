@@ -82,9 +82,9 @@ const eslintConfig = [
      * DOSYA BOYUTU
      */
     "max-lines": [
-      "warn",
+      "error",
       {
-        max: 400,
+        max: 450,
         skipBlankLines: true,
         skipComments: true,
       },
@@ -106,7 +106,7 @@ const eslintConfig = [
      * COMPLEXITY
      */
     "complexity": [
-      "warn",
+      "error",
       15
     ],
 
@@ -114,7 +114,7 @@ const eslintConfig = [
      * STATEMENT COUNT
      */
     "max-statements": [
-      "warn",
+      "error",
       40
     ],
 
@@ -122,7 +122,7 @@ const eslintConfig = [
      * NESTING
      */
     "max-depth": [
-      "warn",
+      "error",
       3
     ],
   },

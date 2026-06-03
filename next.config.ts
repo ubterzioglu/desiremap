@@ -72,12 +72,21 @@ const nextConfig: NextConfig = {
 
     const homepageSources = ['/', '/:locale(en|tr|ar)']
 
+    // Google Identity Services renders its sign-in flow in a popup that talks back
+    // via window.postMessage. A strict COOP would block that call (console warning),
+    // so the auth pages opt into same-origin-allow-popups.
+    const googleAuthSources = ['/login', '/register', '/:locale(en|tr|ar)/login', '/:locale(en|tr|ar)/register']
+
     return [
       ...createXRobotsHeaders(publicSources, indexableXRobotsValue),
       ...createXRobotsHeaders(restrictedSources, noindexXRobotsValue),
       ...homepageSources.map((source) => ({
         source,
         headers: [{ key: 'Link', value: linkValue }],
+      })),
+      ...googleAuthSources.map((source) => ({
+        source,
+        headers: [{ key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' }],
       })),
     ]
   },

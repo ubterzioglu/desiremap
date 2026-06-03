@@ -28,13 +28,10 @@ describe('public discovery fallbacks', () => {
     ])
   })
 
-  test('provides static establishments with filtering and pagination', () => {
+  test('returns an empty establishments fallback until curated inventory exists', () => {
     const result = getFallbackPublicEstablishments({ type: 'fkk', limit: 2, offset: 0 })
 
-    expect(result.total).toBeGreaterThan(0)
-    expect(result.items).toHaveLength(2)
-    expect(result.items.every((item) => item.type === 'fkk')).toBe(true)
-    expect(result.items[0]).toHaveProperty('slug')
-    expect(result.items[0]).toHaveProperty('images')
+    expect(result.total).toBe(0)
+    expect(result.items).toEqual([])
   })
 })

@@ -1,6 +1,6 @@
 FROM oven/bun:1-slim AS base
 
-RUN apt-get update -qq && apt-get install -y ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apt-get update -qq && apt-get install -y ca-certificates wget && rm -rf /var/lib/apt/lists/*
 
 FROM base AS deps
 WORKDIR /app
@@ -43,5 +43,8 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 USER nextjs
 
 EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD wget -qO- "http://127.0.0.1:${PORT:-3000}/api/health" >/dev/null || exit 1
 
 CMD ["bun", "server.js"]

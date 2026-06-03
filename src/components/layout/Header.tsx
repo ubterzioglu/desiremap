@@ -2,17 +2,29 @@
 
 import { useState } from 'react'
 import { usePathname } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { motion, AnimatePresence } from 'framer-motion'
-import { LogIn, Menu, User, X } from 'lucide-react'
+import { ChevronDown, LogIn, LogOut, Menu, User, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher'
 import { MobileMenu } from '@/components/layout/MobileMenu'
 import { useScrollHeader } from '@/components/layout/hooks/useScrollHeader'
 import { getLocalizedPath } from '@/lib/navigation'
+import { memberAuthApi } from '@/lib/backend-client'
+import { useMemberAuthStore } from '@/stores/memberAuthStore'
 import type { Translations } from '@/types'
+
+const CUSTOMER_PORTAL_URL = 'https://customer.desiremap.de'
 
 type HeaderProps = {
   locale: string
@@ -22,10 +34,28 @@ type HeaderProps = {
   translations: Translations['nav']
 }
 
-export function Header({ locale, onLoginClick, isLoggedIn, onDashboardClick, translations }: HeaderProps) {
+export function Header({ locale, onLoginClick, isLoggedIn, translations }: HeaderProps) {
   const isScrolled = useScrollHeader(50)
   const pathname = usePathname()
+  const t = useTranslations('nav')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const storeIsAuthenticated = useMemberAuthStore((state) => state.isAuthenticated)
+  const memberProfile = useMemberAuthStore((state) => state.profile)
+  const clearSession = useMemberAuthStore((state) => state.clearSession)
+  const isMemberAuthenticated = storeIsAuthenticated || Boolean(isLoggedIn)
+  const memberName = memberProfile?.name?.trim()
+  const accountLabel = memberName ? t('welcome', { name: memberName }) : translations.myAccount
+
+  const handleLogout = async () => {
+    try {
+      await memberAuthApi.logout()
+    } catch {
+      // Even if the server call fails, drop the local session so the UI reflects sign-out.
+    }
+    clearSession()
+    window.location.href = homePath
+  }
+
   const homePath = getLocalizedPath(locale, '/')
   const searchPath = getLocalizedPath(locale, '/search')
   const cityPath = getLocalizedPath(locale, '/stadt')
@@ -85,16 +115,33 @@ export function Header({ locale, onLoginClick, isLoggedIn, onDashboardClick, tra
             <LanguageSwitcher locale={locale} />
           </div>
 
-          {isLoggedIn ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onDashboardClick}
-              className="hidden rounded-full border border-white/10 bg-white/5 px-4 text-[#d7ddee] hover:bg-white/8 hover:text-white sm:inline-flex"
-            >
-              <User className="mr-2 h-4 w-4" />
-              {translations.myAccount}
-            </Button>
+          {isMemberAuthenticated ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="hidden max-w-[240px] rounded-full border border-white/10 bg-white/5 px-4 text-[#d7ddee] hover:bg-white/8 hover:text-white sm:inline-flex"
+                >
+                  <User className="mr-2 h-4 w-4 shrink-0" />
+                  <span className="truncate">{accountLabel}</span>
+                  <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-70" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem asChild>
+                  <a href={CUSTOMER_PORTAL_URL} className="cursor-pointer">
+                    <User className="mr-2 h-4 w-4" />
+                    {t('profile')}
+                  </a>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => void handleLogout()} className="cursor-pointer">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  {t('logout')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : onLoginClick ? (
             <Button
               type="button"

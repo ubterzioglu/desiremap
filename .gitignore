@@ -107,3 +107,9 @@ mini-services/
 .factory/
 .kilocode/
 .vercel
+
+
+*.omc
+*.omc/
+*graphify*
+graphify-out
